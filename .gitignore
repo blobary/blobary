@@ -1,0 +1,28 @@
+go.work
+
+# Binaries
+/bin/
+*.exe
+*.test
+*.out
+
+# Test and coverage
+coverage.*
+*.coverprofile
+/coverage/
+
+# Local env and secrets
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/*
+.vscode/*
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+bin/
+
