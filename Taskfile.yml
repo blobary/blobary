@@ -1,0 +1,40 @@
+version: '3'
+
+vars:
+  CONFORMANCE_VERSION: '1.1'
+  COVERAGE_MIN: '80'
+
+includes:
+  kit:
+    taskfile: src/kit/Taskfile.yml
+    dir: .
+
+tasks:
+  default:
+    desc: Show available tasks
+    cmds:
+      - task --list-all
+
+  test:
+    desc: Run tests for all modules
+    cmds:
+      - for: { var: MODULES }
+        task: '{{.ITEM}}:test'
+    vars:
+      MODULES: [kit]
+
+  lint:
+    desc: Lint all modules
+    cmds:
+      - for: { var: MODULES }
+        task: '{{.ITEM}}:lint'
+    vars:
+      MODULES: [kit]
+
+  tidy:
+    desc: Run go mod tidy in all modules
+    cmds:
+      - for: { var: MODULES }
+        cmd: 'cd src/{{.ITEM}} && go mod tidy'
+    vars:
+      MODULES: [kit]

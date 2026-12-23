@@ -1,0 +1,13 @@
+version: '3'
+
+tasks:
+  test:
+    desc: Run sdk tests with coverage
+    cmds:
+      - go test -race -coverprofile=coverage.out -covermode=atomic ./src/kit/...
+      - go tool cover -func=coverage.out
+
+  lint:
+    desc: Lint the sdk module
+    cmds:
+      - golangci-lint run ./src/kit/...
