@@ -85,25 +85,37 @@ func (r Digest) MarshalText() (text []byte, err error) {
 	return []byte(r.String()), nil
 }
 
+// ParseDigest parses a digest string in "algorithm:hex" form.
+func ParseDigest(raw string) (Digest, error) {
+	if raw == "" {
+		return Digest{}, ErrEmpty
+	}
+	var d Digest
+	if err := d.UnmarshalText([]byte(raw)); err != nil {
+		return Digest{}, err
+	}
+	return d, nil
+}
+
 // UnmarshalText implements encoding.TextUnmarshaler. This is required to use
 // Digest as a key in a map when unmarshalling JSON.
 func (r *Digest) UnmarshalText(text []byte) error {
 	alg, value, ok := strings.Cut(string(text), ":")
 	if !ok {
-		return fmt.Errorf("invalid digest %q: missing algorithm separator", string(text))
+		return fmt.Errorf("%w: missing algorithm separator str=%s", ErrInvalid, string(text))
 	}
 	if alg == "" {
-		return fmt.Errorf("invalid digest %q: empty algorithm", string(text))
+		return fmt.Errorf("%w: empty algorithm str=%s", ErrInvalid, string(text))
 	}
 	expectedLen, ok := digestHexLen[alg]
 	if !ok {
-		return fmt.Errorf("invalid digest %q: unsupported algorithm %q", string(text), alg)
+		return fmt.Errorf("%w: unsupported algorithm str=%s", ErrInvalid, string(text))
 	}
 	if len(value) != expectedLen {
-		return fmt.Errorf("invalid digest %q: expected %d hex characters, got %d", string(text), expectedLen, len(value))
+		return fmt.Errorf("%w: invalid hex length expect=%d got=%d str%s", ErrInvalid, expectedLen, len(value), string(text))
 	}
 	if _, err := hex.DecodeString(value); err != nil {
-		return fmt.Errorf("invalid digest %q: %w", string(text), err)
+		return fmt.Errorf("%w str=%s", ErrInvalid, string(text))
 	}
 	r.alg = alg
 	r.hex = strings.ToLower(value)

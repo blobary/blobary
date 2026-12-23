@@ -5,6 +5,7 @@ import (
 	"crypto/sha512"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"strings"
 	"testing"
 )
@@ -16,6 +17,26 @@ func mustDigest(t *testing.T, alg, value string) Digest {
 		t.Fatalf("unmarshal %s:%s: %v", alg, value, err)
 	}
 	return d
+}
+
+func TestParseDigest(t *testing.T) {
+	sum := sha256.Sum256([]byte("abc"))
+	valid := "sha256:" + hex.EncodeToString(sum[:])
+
+	got, err := ParseDigest(valid)
+	if err != nil {
+		t.Fatalf("ParseDigest(%q) error: %v", valid, err)
+	}
+	if got.Algorithm() != SHA256 || got.Hex() != hex.EncodeToString(sum[:]) {
+		t.Errorf("ParseDigest(%q) = %+v", valid, got)
+	}
+
+	if _, err := ParseDigest(""); !errors.Is(err, ErrEmpty) {
+		t.Errorf("ParseDigest(\"\") error = %v, want %v", err, ErrEmpty)
+	}
+	if _, err := ParseDigest("sha256:zz"); !errors.Is(err, ErrInvalid) {
+		t.Errorf("ParseDigest(\"sha256:zz\") error = %v, want %v", err, ErrInvalid)
+	}
 }
 
 func TestDigestEqual(t *testing.T) {
