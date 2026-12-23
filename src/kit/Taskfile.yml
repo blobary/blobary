@@ -5,7 +5,7 @@ tasks:
     desc: Run sdk tests with coverage
     cmds:
       - go test -race -coverprofile=coverage.out -covermode=atomic ./src/kit/...
-      - go tool cover -func=coverage.out
+      - go tool cover -func=./coverage.out
 
   lint:
     desc: Lint the sdk module
