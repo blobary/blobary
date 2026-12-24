@@ -3,7 +3,7 @@ package names
 import (
 	"strings"
 
-	"github.com/blobary/blobary/pkg/digester"
+	"github.com/blobary/kit/pkg/digester"
 )
 
 // Result holds the parts of a reference that Parse extracted from a string.

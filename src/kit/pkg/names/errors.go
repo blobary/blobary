@@ -3,7 +3,7 @@ package names
 import (
 	"errors"
 
-	"github.com/blobary/blobary/pkg/digester"
+	"github.com/blobary/kit/pkg/digester"
 )
 
 // Parsing errors.

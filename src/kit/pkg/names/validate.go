@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/blobary/blobary/pkg/digester"
+	"github.com/blobary/kit/pkg/digester"
 )
 
 // MaxRepoNameLen is the maximum total repository name length.

@@ -6,7 +6,7 @@ import (
 	"hash"
 	"io"
 
-	"github.com/blobary/blobary/pkg/counter"
+	"github.com/blobary/kit/pkg/counter"
 )
 
 // Digester computes content digests, both one-shot and incrementally.

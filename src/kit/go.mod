@@ -1,4 +1,4 @@
-module github.com/blobary/blobary
+module github.com/blobary/kit
 
 go 1.25.14
 

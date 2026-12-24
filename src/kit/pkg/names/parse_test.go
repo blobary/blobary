@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/blobary/blobary/pkg/digester"
+	"github.com/blobary/kit/pkg/digester"
 )
 
 const validSHA256 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"

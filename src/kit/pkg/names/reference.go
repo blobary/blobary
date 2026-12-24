@@ -1,7 +1,7 @@
 package names
 
 import (
-	"github.com/blobary/blobary/pkg/digester"
+	"github.com/blobary/kit/pkg/digester"
 )
 
 type Type int
