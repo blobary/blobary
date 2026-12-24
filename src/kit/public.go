@@ -2,6 +2,7 @@ package kit
 
 import (
 	"github.com/blobary/blobary/pkg/digester"
+	"github.com/blobary/blobary/pkg/errcode"
 	"github.com/blobary/blobary/pkg/reference"
 )
 
@@ -144,4 +145,35 @@ func ValidateRegistry(host string) error {
 // ValidateDigest checks a digest string in "algorithm:hex" form.
 func ValidateDigest(raw string) error {
 	return reference.ValidateDigest(raw)
+}
+
+// /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Error codes
+// /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+type CodeDescriptor = errcode.Descriptor
+type CodeError = errcode.Error
+type CodeErrors = errcode.Errors
+
+var (
+	CodeBlobUnknown         = errcode.BlobUnknown
+	CodeBlobUploadInvalid   = errcode.BlobUploadInvalid
+	CodeBlobUploadUnknown   = errcode.BlobUploadUnknown
+	CodeDigestInvalid       = errcode.DigestInvalid
+	CodeManifestBlobUnknown = errcode.ManifestBlobUnknown
+	CodeManifestInvalid     = errcode.ManifestInvalid
+	CodeManifestUnknown     = errcode.ManifestUnknown
+	CodeNameInvalid         = errcode.NameInvalid
+	CodeNameUnknown         = errcode.NameUnknown
+	CodeSizeInvalid         = errcode.SizeInvalid
+	CodeUnauthorized        = errcode.Unauthorized
+	CodeDenied              = errcode.Denied
+	CodeUnsupported         = errcode.Unsupported
+	CodeTooManyRequests     = errcode.TooManyRequests
+)
+
+// CodeList builds an Errors envelope from the given errors, preserving their
+// order.
+func CodeList(errs ...CodeError) CodeErrors {
+	return errcode.List(errs...)
 }

@@ -24,3 +24,7 @@ coverage.*
 Thumbs.db
 bin/
 
+go.work.sum
+go.sum
+*/go.sum
+
