@@ -10,9 +10,11 @@ import (
 	"strings"
 )
 
+type Algorithm = string
+
 const (
-	SHA256 = "sha256"
-	SHA512 = "sha512"
+	SHA256 = Algorithm("sha256")
+	SHA512 = Algorithm("sha512")
 )
 
 var algorithms = map[string]func() hash.Hash{
@@ -47,7 +49,7 @@ func (r Digest) IsZero() bool {
 }
 
 // Algorithm return hash algorithm.
-func (r *Digest) Algorithm() string {
+func (r *Digest) Algorithm() Algorithm {
 	return r.alg
 }
 

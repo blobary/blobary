@@ -2,6 +2,7 @@ package errcode
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 )
@@ -25,11 +26,17 @@ type Error struct {
 	Detail  any    `json:"detail,omitempty"`
 }
 
-var _ error = Error{}
-
 // Error returns a human-readable representation of the error.
 func (r Error) Error() string {
 	return fmt.Sprintf("%s: %s", r.Code, r.Message)
+}
+
+// Is reports whether target is an Error with the same spec code, so errors.Is
+// compares errors by Code regardless of Message and Detail.
+func (r Error) Is(target error) bool {
+	var t Error
+	ok := errors.As(target, &t)
+	return ok && r.Code == t.Code
 }
 
 // Errors is the {"errors":[...]} envelope the specification defines for 4xx

@@ -7,6 +7,8 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+var _ error = Error{}
+
 func TestEmptyMessageOmitted(t *testing.T) {
 	data, err := json.Marshal(Error{Code: "NAME_INVALID"})
 	if err != nil {
