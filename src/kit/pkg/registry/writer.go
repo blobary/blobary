@@ -28,16 +28,20 @@ type Writer interface {
 	// re-serialized. The 'descriptor' must be valid and non-empty. The digest is
 	// taken from 'descriptor'.
 	//
-	// Every content entry must already exist as a blob in the repository and every
-	// children entry as a manifest revision, except for the manifest parent
-	// (subject): a parent that references a manifest not present in the repository
-	// is accepted, as required by the specification. When the parent is accepted,
-	// the manifest is recorded as a referrer of the parent digest, and an
-	// OCI-Subject header is returned on the wire when the Referrers API is
-	// supported. Tags must be validated before the manifest is stored, so an
-	// invalid tag rejects the whole call and leaves the repository unchanged. When
-	// a tag already exists it is moved to the new digest. Writing a manifest with
-	// the same digest twice is idempotent and skips subsequent ones.
+	// Every regular content entry must already exist as a blob in the repository
+	// and every children entry as a manifest revision, except for the manifest
+	// parent (subject), which may reference a manifest not present in the
+	// repository, and except nondistributable layers and sparse references whose
+	// acceptance is decided by the implementation. When the parent is accepted, the
+	// manifest is recorded as a referrer of the parent digest, and an OCI-Subject
+	// header is returned on the wire when the Referrers API is supported. Tags must
+	// be validated before the manifest is stored, so an invalid tag rejects the
+	// whole call and leaves the repository unchanged. When a tag already exists it
+	// is moved to the new digest. Writing a manifest with the same digest twice is
+	// idempotent and skips subsequent ones. The 'tags' are the tags from the
+	// request: a tag reference path passes the tag itself, and a digest push may
+	// pass the values of the 'tag' query parameters; the caller is responsible for
+	// the OCI-Tag response header.
 	//
 	// Rejecting missing content or children entries is permitted by the
 	// specification but not required: the specification only mandates accepting a
