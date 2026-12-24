@@ -1,9 +1,9 @@
 package kit
 
 import (
-	"github.com/blobary/blobary/pkg/digester"
-	"github.com/blobary/blobary/pkg/errcode"
-	"github.com/blobary/blobary/pkg/names"
+	"github.com/blobary/kit/pkg/digester"
+	"github.com/blobary/kit/pkg/errcode"
+	"github.com/blobary/kit/pkg/names"
 )
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
