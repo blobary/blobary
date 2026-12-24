@@ -8,6 +8,6 @@ tasks:
       - go tool cover -func=./coverage.out
 
   lint:
-    desc: Lint the sdk module
+    desc: Lint the kit module
     cmds:
       - golangci-lint run ./src/kit/...
