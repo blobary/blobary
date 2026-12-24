@@ -1,4 +1,4 @@
-package reference
+package names
 
 import (
 	"errors"
@@ -8,7 +8,7 @@ import (
 
 // Parsing errors.
 var (
-	// ErrParseEmpty reports an empty string hash been passed to the Parse.
+	// ErrParseEmpty reports an empty string has been passed to the Parse.
 	ErrParseEmpty = errors.New("empty string")
 )
 

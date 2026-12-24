@@ -1,4 +1,4 @@
-package reference
+package names
 
 import (
 	"net"
@@ -12,7 +12,7 @@ import (
 const MaxRepoNameLen = 255
 
 // ValidateNamespace checks a repository namespace prefix. An empty namespace is
-// valid; otherwise the rules are those of ValidateRepo.
+// valid; otherwise the rules are those of ValidateRepository.
 func ValidateNamespace(scope string) error {
 	if scope == "" {
 		return nil

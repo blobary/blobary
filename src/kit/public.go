@@ -3,7 +3,7 @@ package kit
 import (
 	"github.com/blobary/blobary/pkg/digester"
 	"github.com/blobary/blobary/pkg/errcode"
-	"github.com/blobary/blobary/pkg/reference"
+	"github.com/blobary/blobary/pkg/names"
 )
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -47,104 +47,104 @@ func ParseDigest(raw string) (Digest, error) {
 // References
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-const MaxRepoNameLen = reference.MaxRepoNameLen
+const MaxRepoNameLen = names.MaxRepoNameLen
 
 const (
-	TypeTag    = reference.TypeTag
-	TypeDigest = reference.TypeDigest
+	NameTypeTag    = names.TypeTag
+	NameTypeDigest = names.TypeDigest
 )
 
 var (
-	ErrParseEmpty = reference.ErrParseEmpty
+	ErrParseEmpty = names.ErrParseEmpty
 
-	ErrRepoEmpty             = reference.ErrRepoEmpty
-	ErrRepoTooLong           = reference.ErrRepoTooLong
-	ErrRepoInvalidChar       = reference.ErrRepoInvalidChar
-	ErrRepoInvalidStartEnd   = reference.ErrRepoInvalidStartEnd
-	ErrRepoInvalidSeparators = reference.ErrRepoInvalidSeparators
-	ErrRepoComponentEmpty    = reference.ErrRepoComponentEmpty
+	ErrRepoEmpty             = names.ErrRepoEmpty
+	ErrRepoTooLong           = names.ErrRepoTooLong
+	ErrRepoInvalidChar       = names.ErrRepoInvalidChar
+	ErrRepoInvalidStartEnd   = names.ErrRepoInvalidStartEnd
+	ErrRepoInvalidSeparators = names.ErrRepoInvalidSeparators
+	ErrRepoComponentEmpty    = names.ErrRepoComponentEmpty
 
-	ErrTagEmpty        = reference.ErrTagEmpty
-	ErrTagTooLong      = reference.ErrTagTooLong
-	ErrTagInvalidStart = reference.ErrTagInvalidStart
-	ErrTagInvalidChar  = reference.ErrTagInvalidChar
+	ErrTagEmpty        = names.ErrTagEmpty
+	ErrTagTooLong      = names.ErrTagTooLong
+	ErrTagInvalidStart = names.ErrTagInvalidStart
+	ErrTagInvalidChar  = names.ErrTagInvalidChar
 
-	ErrRegistryInvalid = reference.ErrRegistryInvalid
+	ErrRegistryInvalid = names.ErrRegistryInvalid
 
-	ErrDigestEmpty   = reference.ErrDigestEmpty
-	ErrDigestInvalid = reference.ErrDigestInvalid
+	ErrDigestEmpty   = names.ErrDigestEmpty
+	ErrDigestInvalid = names.ErrDigestInvalid
 )
 
-type Type = reference.Type
-type Namespace = reference.Namespace
-type Repository = reference.Repository
-type Ref = reference.Ref
-type Result = reference.Result
-type Requirements = reference.Requirements
-type Requirement = reference.Requirement
+type NameType = names.Type
+type Namespace = names.Namespace
+type Repository = names.Repository
+type Ref = names.Ref
+type Result = names.Result
+type Requirements = names.Requirements
+type Requirement = names.Requirement
 
 // Scope concatenates a head with an optional tail and returns it as a scope
 // value.
 func Scope(head string, tail ...string) (Namespace, error) {
-	return reference.Scope(head, tail...)
+	return names.Scope(head, tail...)
 }
 
 // Repo concatenates a head with an optional tail and returns it as a
 // Repository value.
 func Repo(head string, tail ...string) (Repository, error) {
-	return reference.Repo(head, tail...)
+	return names.Repo(head, tail...)
 }
 
 // TagRef validates given value and creates tag reference from it.
 func TagRef(value string) (Ref, error) {
-	return reference.Tag(value)
+	return names.Tag(value)
 }
 
 // DigestRef validates given value and creates digest reference from it.
 func DigestRef(value digester.Digest) (Ref, error) {
-	return reference.Digest(value)
+	return names.Digest(value)
 }
 
 // RequireRegistry requires the registry part to be present.
-func RequireRegistry(r *Requirements) { reference.RequireRegistry(r) }
+func RequireRegistry(r *Requirements) { names.RequireRegistry(r) }
 
 // RequireRepository requires the repository part to be present.
-func RequireRepository(r *Requirements) { reference.RequireRepository(r) }
+func RequireRepository(r *Requirements) { names.RequireRepository(r) }
 
 // RequireTag requires the tag part to be present.
-func RequireTag(r *Requirements) { reference.RequireTag(r) }
+func RequireTag(r *Requirements) { names.RequireTag(r) }
 
 // RequireDigest requires the digest part to be present.
-func RequireDigest(r *Requirements) { reference.RequireDigest(r) }
+func RequireDigest(r *Requirements) { names.RequireDigest(r) }
 
 // Parse parses a reference string with optional requirements.
 func Parse(str string, requires ...Requirement) (*Result, error) {
-	return reference.Parse(str, requires...)
+	return names.Parse(str, requires...)
 }
 
 // ValidateNamespace checks a repository namespace prefix.
 func ValidateNamespace(scope string) error {
-	return reference.ValidateNamespace(scope)
+	return names.ValidateNamespace(scope)
 }
 
 // ValidateRepository checks a repository name against the OCI/Docker spec.
 func ValidateRepository(name string) error {
-	return reference.ValidateRepository(name)
+	return names.ValidateRepository(name)
 }
 
 // ValidateTag checks a tag against the OCI spec.
 func ValidateTag(tag string) error {
-	return reference.ValidateTag(tag)
+	return names.ValidateTag(tag)
 }
 
 // ValidateRegistry checks a registry host optionally carrying a port.
 func ValidateRegistry(host string) error {
-	return reference.ValidateRegistry(host)
+	return names.ValidateRegistry(host)
 }
 
 // ValidateDigest checks a digest string in "algorithm:hex" form.
 func ValidateDigest(raw string) error {
-	return reference.ValidateDigest(raw)
+	return names.ValidateDigest(raw)
 }
 
 // /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
