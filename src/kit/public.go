@@ -1,8 +1,10 @@
 package kit
 
 import (
+	"github.com/blobary/kit/internal/manifests/oci"
 	"github.com/blobary/kit/pkg/digester"
 	"github.com/blobary/kit/pkg/errcode"
+	"github.com/blobary/kit/pkg/manifests"
 	"github.com/blobary/kit/pkg/names"
 )
 
@@ -147,9 +149,9 @@ func ValidateDigest(raw string) error {
 	return names.ValidateDigest(raw)
 }
 
-// /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Error codes
-// /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 type CodeDescriptor = errcode.Descriptor
 type CodeError = errcode.Error
@@ -176,4 +178,41 @@ var (
 // order.
 func CodeList(errs ...CodeError) CodeErrors {
 	return errcode.List(errs...)
+}
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Manifests
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// GenericManifest is the common interface implemented by manifest types of
+// different formats (OCI, Docker, and others). It abstracts the wire payload
+// together with the graph edges between manifests so that storage and traversal
+// do not depend on a concrete manifest format.
+type GenericManifest = manifests.Manifest
+
+// Deserializer parses a manifest payload into a Manifest. Each manifest format
+// provides its own implementation: the constructor validates the payload and
+// media type upfront, and performs the format-specific decoding.
+type Deserializer = manifests.Deserializer
+
+// BlobDescriptor describes the shape of stored blob content: its digest, size
+// in bytes and media type. It carries only what the blob store.
+type BlobDescriptor = manifests.Descriptor
+
+// Manifest is an OCI manifest.
+//
+// Media type: `application/vnd.oci.image.manifest.v1+json`
+type Manifest = oci.Manifest
+
+// Index is an OCI index. It references other manifests for various platforms.
+//
+// Media type: `application/vnd.oci.image.index.v1+json`
+type Index = oci.Index
+
+// DeserializeOCI parses an OCI manifest or index payload according to
+// mediaType. Only MediaTypeManifest and MediaTypeIndex are accepted; any other
+// value returns ErrUnsupported. The payload shape must match mediaType, and if
+// the payload declares a mediaType field it must equal the given one.
+func DeserializeOCI(payload []byte, mediaType string) (GenericManifest, error) {
+	return oci.New(payload, mediaType)
 }
