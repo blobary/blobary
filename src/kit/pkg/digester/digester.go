@@ -6,7 +6,7 @@ import (
 	"hash"
 	"io"
 
-	"github.com/blobary/kit/pkg/counter"
+	"github.com/blobary/kit/pkg/streams"
 )
 
 // Digester computes content digests, both one-shot and incrementally.
@@ -14,7 +14,7 @@ import (
 type Digester struct {
 	alg     string
 	hasher  hash.Hash
-	counter counter.Writer
+	counter streams.CounterWriter
 }
 
 // New creates a Digester for the given algorithm (SHA256 or SHA512).
@@ -26,7 +26,7 @@ func New(alg string) (*Digester, error) {
 	return &Digester{
 		alg:     alg,
 		hasher:  hasher,
-		counter: *counter.NewWriter(hasher),
+		counter: *streams.NewCounterWriter(hasher),
 	}, nil
 }
 
@@ -55,7 +55,7 @@ func (r *Digester) Compute(data io.Reader) (res Digest, err error) {
 	if err != nil {
 		return Digest{}, err
 	}
-	if _, err := io.Copy(counter.NewWriter(hasher), data); err != nil {
+	if _, err := io.Copy(streams.NewCounterWriter(hasher), data); err != nil {
 		return Digest{}, err
 	}
 	return Digest{alg: r.alg, hex: hex.EncodeToString(hasher.Sum(nil))}, nil
