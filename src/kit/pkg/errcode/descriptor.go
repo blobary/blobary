@@ -1,12 +1,11 @@
 package errcode
 
 import (
-	"encoding/json"
 	"net/http"
 )
 
-// Descriptor is the immutable metadata of a spec error code. Its Error and
-// ErrorDetails methods produce the wire Error form; the package-level
+// Descriptor is the immutable metadata of a spec error code. Its Error method
+// produces the wire Error form; the package-level
 // descriptors below cover the 14 codes defined by the OCI Distribution
 // Specification.
 type Descriptor struct {
@@ -21,18 +20,26 @@ type Descriptor struct {
 	Status int
 }
 
-// Error returns the wire Error for this code without a detail payload.
-func (r Descriptor) Error() Error {
-	return Error{Code: r.Code, Message: r.Message}
-}
-
-// ErrorDetails returns the wire Error for this code with a detail payload.
-// A nil details value is omitted from the wire form.
-func (r Descriptor) ErrorDetails(details json.Marshaler) Error {
-	if details == nil {
-		return r.Error()
+// Error returns the wire Error for this code. Optional detail arguments are
+// key/value pairs: an even number of arguments where every key (even index)
+// is a string. The pairs are collected into Error.Detail as a map. An odd
+// argument count or a non-string key panics.
+func (r Descriptor) Error(details ...any) Error {
+	if len(details) == 0 {
+		return Error{Code: r.Code, Message: r.Message}
 	}
-	return Error{Code: r.Code, Message: r.Message, Detail: details}
+	if len(details)%2 != 0 {
+		panic("errcode: detail must be a list of key/value pairs")
+	}
+	m := make(map[string]any, len(details)/2)
+	for i := 0; i < len(details); i += 2 {
+		key, ok := details[i].(string)
+		if !ok {
+			panic("errcode: detail key must be a string")
+		}
+		m[key] = details[i+1]
+	}
+	return Error{Code: r.Code, Message: r.Message, Detail: m}
 }
 
 // The 14 error codes defined by the OCI Distribution Specification

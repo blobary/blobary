@@ -56,27 +56,17 @@ func TestEncodeSafeOnEmpty(t *testing.T) {
 	}
 }
 
-type testDetail struct {
-	Digest string `json:"digest"`
-}
+func TestDescriptorErrorWithDetail(t *testing.T) {
+	t.Run("no detail", func(t *testing.T) {
+		got := ManifestBlobUnknown.Error()
+		assert.Equal(t, Error{Code: "MANIFEST_BLOB_UNKNOWN", Message: "manifest references a manifest or blob unknown to registry"}, got)
+		assert.Nil(t, got.Detail)
+	})
 
-func (d testDetail) MarshalJSON() ([]byte, error) {
-	return json.Marshal(struct {
-		Digest string `json:"digest"`
-	}{Digest: d.Digest})
-}
-
-func TestDescriptorError(t *testing.T) {
-	got := ManifestBlobUnknown.Error()
-	assert.Equal(t, Error{Code: "MANIFEST_BLOB_UNKNOWN", Message: "manifest references a manifest or blob unknown to registry"}, got)
-	assert.Nil(t, got.Detail)
-}
-
-func TestErrorDetails(t *testing.T) {
-	t.Run("attaches detail", func(t *testing.T) {
-		got := ManifestBlobUnknown.ErrorDetails(testDetail{Digest: "sha256:abc"})
+	t.Run("key value pairs", func(t *testing.T) {
+		got := ManifestBlobUnknown.Error("digest", "sha256:abc", "repo", "amazing/repo")
 		assert.Equal(t, "MANIFEST_BLOB_UNKNOWN", got.Code)
-		assert.Equal(t, testDetail{Digest: "sha256:abc"}, got.Detail)
+		assert.Equal(t, map[string]any{"digest": "sha256:abc", "repo": "amazing/repo"}, got.Detail)
 
 		data, err := json.Marshal(got)
 		assert.NoError(t, err)
@@ -84,21 +74,24 @@ func TestErrorDetails(t *testing.T) {
 		var raw map[string]any
 		assert.NoError(t, json.Unmarshal(data, &raw))
 		assert.Equal(t, "MANIFEST_BLOB_UNKNOWN", raw["code"])
-		assert.Equal(t, map[string]any{"digest": "sha256:abc"}, raw["detail"])
+		assert.Equal(t, map[string]any{"digest": "sha256:abc", "repo": "amazing/repo"}, raw["detail"])
 	})
 
-	t.Run("nil detail is omitted", func(t *testing.T) {
-		var nilDetail json.Marshaler
-		got := BlobUnknown.ErrorDetails(nilDetail)
-		assert.Nil(t, got.Detail)
+	t.Run("nil value is kept", func(t *testing.T) {
+		got := BlobUnknown.Error("reason", nil)
+		assert.Equal(t, map[string]any{"reason": nil}, got.Detail)
 
 		data, err := json.Marshal(got)
 		assert.NoError(t, err)
+		assert.Contains(t, string(data), `"detail":{"reason":null}`)
+	})
 
-		var raw map[string]any
-		assert.NoError(t, json.Unmarshal(data, &raw))
-		_, ok := raw["detail"]
-		assert.False(t, ok)
+	t.Run("odd argument count panics", func(t *testing.T) {
+		assert.Panics(t, func() { BlobUnknown.Error("digest") })
+	})
+
+	t.Run("non-string key panics", func(t *testing.T) {
+		assert.Panics(t, func() { BlobUnknown.Error(1, "value") })
 	})
 }
 
